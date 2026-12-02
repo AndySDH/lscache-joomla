@@ -507,6 +507,13 @@ class plgSystemLSCache extends CMSPlugin {
 
         if (isset($_SERVER['REQUEST_URI'])) {
             $this->cacheTags[] = LiteSpeedCacheCore::urlTag($_SERVER['REQUEST_URI']);
+            // LiteSpeed serves a URL with ignored query parameters (fbclid, utm_*, ...) from the same
+            // cache copy, which then carries that request's URL tag. Tag the path alone as well, so
+            // "Purge URL" for the plain address reaches every copy of the page.
+            $pathOnly = strtok((string) $_SERVER['REQUEST_URI'], '?');
+            if ($pathOnly !== false && $pathOnly !== (string) $_SERVER['REQUEST_URI']) {
+                $this->cacheTags[] = LiteSpeedCacheCore::urlTag($pathOnly);
+            }
         }
 
         $templateName = $this->app->getTemplate();
